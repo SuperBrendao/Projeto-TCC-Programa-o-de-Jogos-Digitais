@@ -32,10 +32,19 @@ public class MovimentoV2 : MonoBehaviour
     //
     private float TempoPulo;//armazenar o momento que foi feito o pulo
     private float TempoNoAr;
-    
+
     //
     //
     //
+
+    private Vector3 ultimaPosicaoValida;
+
+    private void Start()
+    {
+        ultimaPosicaoValida = transform.position;
+    }
+
+
     private void Awake()
     {
         character = GetComponent<CharacterController>();
@@ -57,8 +66,9 @@ public class MovimentoV2 : MonoBehaviour
 
         var deslocamentoResultante = new Vector3(deslocamentoPlano.x, deslocamentoVertical, deslocamentoPlano.y);
         
-        Debug.Log("O Deslocamento resultante e de: "+deslocamentoResultante);
         
+        Debug.Log($"Pos: {transform.position} | Deslocamento: {deslocamentoResultante}");
+
         character.Move(deslocamentoResultante * Time.deltaTime);
     }
 
@@ -165,4 +175,20 @@ public class MovimentoV2 : MonoBehaviour
         Menu = !Menu;
          TelaMenu.SetActive(Menu);
     }
+
+
+    private void LateUpdate()
+    {
+        // Se moveu mais de 5 metros em um único frame
+        if (Vector3.Distance(transform.position, ultimaPosicaoValida) > 5f)
+        {
+            Debug.LogError($"SALTO DETECTADO! De {ultimaPosicaoValida} para {transform.position}");
+            Debug.Break(); // Pausa o editor da Unity no frame exato do teleporte!
+        }
+        ultimaPosicaoValida = transform.position;
+    }
+
+
+
+
 }
